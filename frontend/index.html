@@ -42,7 +42,7 @@
         const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario,senha})});
         const data=await r.json();
         if(!r.ok)throw new Error(data.erro||'Não foi possível entrar');
-        const destinos={triagem:'triagem.html',medico:'medico.html',atendimento:'atendimento.html',almoxarifado:'almoxarifado.html'};
+        const destinos={triagem:'triagem.html',medico:'medico.html',atendimento:'atendimento.html',almoxarifado:'almoxarifado.html',admin:'admin.html'};
         window.location.href=destinos[data.tipo]||'index.html';
       }catch(error){mensagem.textContent=error.message;mensagem.className='mensagem erro';botao.disabled=false;botao.textContent='Entrar no sistema'}
     });
