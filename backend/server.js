@@ -1,4 +1,3 @@
-
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -29,6 +28,7 @@ function readDB() {
       tv_historico: []
     };
 
+    db.usuarios.push({ usuario: "admin", senha: "123", tipo: "admin" });
     writeDB(db);
     return db;
   }
@@ -44,6 +44,15 @@ function readDB() {
   if (!Array.isArray(db.historico_estoque)) db.historico_estoque = [];
   if (db.tv_chamada === undefined) db.tv_chamada = null;
   if (!Array.isArray(db.tv_historico)) db.tv_historico = [];
+
+  // Conta fixa apenas para a demonstração técnica local/simulada.
+  const adminExiste = db.usuarios.some(usuario =>
+    typeof usuario.usuario === "string" && usuario.usuario.trim().toLowerCase() === "admin"
+  );
+  if (!adminExiste) {
+    db.usuarios.push({ usuario: "admin", senha: "123", tipo: "admin" });
+    writeDB(db);
+  }
 
   return db;
 }
