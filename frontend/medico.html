@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel médico</title>
+  <link rel="stylesheet" href="css/style.css"><script defer src="js/botao-voltar.js"></script>
+  <style>.doctor-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}.patient-list{display:grid;gap:12px}.patient-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px;border:1px solid #e7e8ef;border-radius:14px;background:white}.patient-row button{width:auto;margin:0}.side-panel{position:sticky;top:24px;height:max-content;padding:20px;border-radius:18px;background:#edf6f7}.consultorio{display:flex;align-items:end;gap:12px}.consultorio input{width:90px;margin:0}.consultorio button{width:auto;margin:0}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{width:auto}@media(max-width:820px){.doctor-layout{grid-template-columns:1fr}.side-panel{position:static}}</style>
+</head>
+<body>
+<main class="container">
+  <div class="header"><div class="icon">🩺</div><div><h1>Painel médico</h1><p>Fila clínica, chamadas e registro de consulta.</p></div></div>
+  <div class="doctor-layout"><section><div class="card-header"><h2>Pacientes aguardando</h2><button id="atualizar" type="button" style="width:auto;margin:0">Atualizar</button></div><div id="triagens" class="patient-list"></div></section>
+  <aside class="side-panel"><h2>Consultório</h2><div class="consultorio"><div><label for="consultorio-num">Número</label><input id="consultorio-num" value="01"></div><button type="button" onclick="chamarSelecionado()">Chamar</button></div><hr><h3>Consulta médica</h3><p>Abra o prontuário para registrar avaliação e prescrição.</p><div class="actions"><button type="button" onclick="window.open('consulta.html','_blank')">Abrir consulta</button><button type="button" style="background:#3f7d86" onclick="window.open('tv.html','_blank')">Abrir TV</button></div></aside></div>
+</main>
+<script>
+let fila=[],pacienteSelecionado='';async function carregar(){const r=await fetch('/triagens'),dados=await r.json();fila=dados;const div=document.getElementById('triagens');if(!dados.length){div.innerHTML='<div class="empty-state">Nenhum paciente na fila.</div>';return}div.innerHTML=dados.map((t,i)=>`<article class="patient-row"><div><h3>${escapeHtml(t.nome)}</h3><p><b>Sintoma:</b> ${escapeHtml(t.sintoma||'Não informado')} • <b>Temperatura:</b> ${t.temperatura??'—'}°C</p><p><span class="${escapeHtml(t.risco||'verde')}">${escapeHtml(t.risco||'verde')}</span></p><small>Alergia: ${escapeHtml(t.alergia||'Nenhuma')}</small></div><div><button type="button" onclick="selecionar(${i})">Selecionar</button><button type="button" style="background:#5b9299" onclick="chamar('${encodeURIComponent(t.nome)}')">Chamar TV</button></div></article>`).join('')}
+function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":"&#39;",'"':'&quot;'}[c]))}function selecionar(i){pacienteSelecionado=fila[i].nome;if(fila[i].alergia)alert('Alergia registrada: '+fila[i].alergia)}function chamar(v){chamarPaciente(decodeURIComponent(v))}function chamarSelecionado(){if(!pacienteSelecionado)return alert('Selecione um paciente primeiro.');chamarPaciente(pacienteSelecionado)}async function chamarPaciente(nome){const localNumero=document.getElementById('consultorio-num').value||'01';await fetch('/tv/chamar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({localTipo:'CONSULTÓRIO',localNumero,paciente:nome})});alert(nome+' chamado no Consultório '+localNumero)}document.getElementById('atualizar').addEventListener('click',carregar);carregar();setInterval(carregar,10000);
+</script>
+</body></html>

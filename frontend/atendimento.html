@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atendimento</title>
+  <link rel="stylesheet" href="css/style.css"><script defer src="js/botao-voltar.js"></script>
+  <style>.page-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px}.rail{position:sticky;top:24px;height:fit-content;padding:24px;border-radius:18px;background:#315f69;color:white}.rail h2,.rail p{color:white}.rail p{opacity:.78}.form-panel{min-width:0}.form-panel .form-grid{gap:0 16px}.full{grid-column:1/-1}.status-line{display:flex;align-items:center;gap:10px;margin-top:14px;color:#667984}.status-dot{width:10px;height:10px;border-radius:50%;background:#69a977}@media(max-width:760px){.page-layout{grid-template-columns:1fr}.rail{position:static}.rail h2{margin-bottom:4px}}</style>
+</head>
+<body>
+<main class="container page-layout">
+  <aside class="rail"><h2>Atendimento</h2><p>Registro inicial do paciente e encaminhamento para triagem.</p><div class="status-line"><span class="status-dot"></span>Fila ativa</div></aside>
+  <section class="form-panel">
+    <div class="header"><div class="icon">🪪</div><div><h1>Novo paciente</h1><p>Preencha os dados essenciais para encaminhamento.</p></div></div>
+    <form id="atendimentoForm" class="form-grid">
+      <div class="form-group"><label for="nome">Nome completo *</label><input id="nome" autocomplete="name" required></div>
+      <div class="form-group"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
+      <div class="form-group"><label for="sexo">Sexo</label><select id="sexo"><option value="">Não informado</option><option>Feminino</option><option>Masculino</option><option>Outro</option></select></div>
+      <div class="form-group"><label for="tipo">Tipo de atendimento *</label><select id="tipo"><option>Convenio</option><option>Particular</option></select></div>
+      <div class="form-group"><label for="telefone">Telefone</label><input id="telefone" type="tel"></div>
+      <div class="form-group"><label for="dataNascimento">Data de nascimento</label><input id="dataNascimento" type="date"></div>
+      <div class="form-group full"><label for="observacoes">Observações</label><textarea id="observacoes" placeholder="Informações relevantes para a recepção"></textarea></div>
+      <div class="form-group full"><button type="submit">Cadastrar e enviar para triagem</button></div>
+    </form><p id="mensagem" class="mensagem"></p>
+  </section>
+</main>
+<script>
+const cpf=document.getElementById('cpf');cpf.addEventListener('input',()=>{let v=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+document.getElementById('atendimentoForm').addEventListener('submit',async e=>{e.preventDefault();const nome=document.getElementById('nome').value.trim();if(!nome)return;const r=await fetch('/atendimento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,cpf:cpf.value,tipo:document.getElementById('tipo').value})});const m=document.getElementById('mensagem');if(r.ok){m.textContent='Paciente cadastrado e encaminhado para a triagem.';m.className='mensagem sucesso';e.target.reset()}else{const d=await r.json();m.textContent=d.erro||'Erro ao cadastrar paciente.';m.className='mensagem erro'}});
+</script>
+</body></html>

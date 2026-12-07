@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Instituto Aurora Serena</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.login-page{position:relative;overflow:hidden;background:linear-gradient(135deg,#dceef2 0%,#faf4f7 55%,#eedfec 100%)}
+    body.login-page:before,body.login-page:after{content:"";position:fixed;border-radius:999px;filter:blur(1px);pointer-events:none}
+    body.login-page:before{width:520px;height:520px;left:-260px;bottom:-260px;background:rgba(101,181,194,.18)}
+    body.login-page:after{width:380px;height:380px;right:-180px;top:-180px;background:rgba(194,132,160,.14)}
+    .login-shell{position:relative;z-index:1;width:min(100%,430px);padding:34px;border:1px solid rgba(255,255,255,.8);border-radius:28px;background:rgba(255,255,255,.88);box-shadow:0 24px 70px rgba(58,82,91,.16);backdrop-filter:blur(14px)}
+    .login-mark{width:82px;height:82px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #bfe0e5;border-radius:24px;background:#edf7f8;font-size:42px;transform:rotate(-3deg)}
+    .login-shell h1{margin:0;font-size:27px;text-align:center}.login-shell .sub{margin:7px 0 26px;text-align:center;color:#7a8790}.login-field{margin-top:14px}.login-field label{margin-bottom:7px}.login-field input{margin:0;height:52px;border-radius:12px}.login-shell button{height:52px;margin-top:22px;border-radius:12px;background:#4f8793}.login-shell button:hover{background:#376e79}.login-footer{text-align:center;margin-top:18px;color:#87939a;font-size:12px}.admin-link{display:block;text-align:center;margin-top:15px}
+  </style>
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <div class="login-mark" aria-hidden="true">✚</div>
+    <h1>Instituto Aurora Serena</h1>
+    <p class="sub">Acesso ao sistema hospitalar</p>
+    <form id="loginForm">
+      <div class="login-field"><label for="usuario">Usuário</label><input id="usuario" autocomplete="username" placeholder="Seu nome de usuário" required></div>
+      <div class="login-field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required></div>
+      <button id="btnEntrar" type="submit">Entrar no sistema</button>
+    </form>
+    <p id="mensagem" class="mensagem"></p>
+    <a class="admin-link" href="admin.html">Área administrativa</a>
+    <div class="login-footer">Cuidado humanizado • Ambiente seguro</div>
+  </main>
+  <script>
+    const form=document.getElementById('loginForm');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const usuario=document.getElementById('usuario').value.trim();
+      const senha=document.getElementById('senha').value;
+      const botao=document.getElementById('btnEntrar');
+      const mensagem=document.getElementById('mensagem');
+      botao.disabled=true;botao.textContent='Validando...';mensagem.textContent='';mensagem.className='mensagem';
+      try{
+        const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario,senha})});
+        const data=await r.json();
+        if(!r.ok)throw new Error(data.erro||'Não foi possível entrar');
+        const destinos={triagem:'triagem.html',medico:'medico.html',atendimento:'atendimento.html',almoxarifado:'almoxarifado.html'};
+        window.location.href=destinos[data.tipo]||'index.html';
+      }catch(error){mensagem.textContent=error.message;mensagem.className='mensagem erro';botao.disabled=false;botao.textContent='Entrar no sistema'}
+    });
+  </script>
+</body>
+</html>
