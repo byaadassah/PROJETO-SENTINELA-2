@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
+const demoData = require("./demo-data");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,19 +17,10 @@ app.use(express.static(FRONTEND_DIR));
 // BANCO DE DADOS
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
-    const db = {
-      usuarios: [],
-      pacientes: [],
-      triagens: [],
-      consultas: [],
-      altas: [],
-      estoque: [],
-      historico_estoque: [],
-      tv_chamada: null,
-      tv_historico: []
-    };
-
-    db.usuarios.push({ usuario: "admin", senha: "123", tipo: "admin" });
+    // Primeira inicialização: cria o banco já com os dados fictícios
+    // de demonstração, para a demo funcionar sem nenhum passo manual
+    // (no Render o arquivo do banco começa vazio a cada deploy).
+    const db = demoData();
     writeDB(db);
     return db;
   }
@@ -434,6 +426,16 @@ app.get("/triagens", (req, res) => {
   }
 });
 
+// FILA DE ESPERA — só quem ainda aguarda o médico
+app.get("/fila", (req, res) => {
+  try {
+    const esperando = readDB().triagens.filter(t => t.status === "aguardando_medico");
+    res.json(esperando);
+  } catch (erro) {
+    tratarErro(res, erro, "Erro ao consultar a fila.");
+  }
+});
+
 // CHAMAR PACIENTE NA TV
 app.post("/tv/chamar", (req, res) => {
   try {
@@ -692,7 +694,7 @@ function startServer(port = PORT) {
 
   return new Promise((resolve, reject) => {
     const server = app.listen(selectedPort, "0.0.0.0", () => {
-      console.log(`ArcoCriz — Hospital da Criança rodando em http://localhost:${selectedPort}`);
+      console.log(`Instituto Aurora Serena rodando em http://localhost:${selectedPort}`);
       console.log(`Frontend: ${FRONTEND_DIR}`);
       console.log(`Banco: ${DB_FILE}`);
       resolve(server);

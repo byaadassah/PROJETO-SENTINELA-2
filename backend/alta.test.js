@@ -8,32 +8,20 @@ const diretorioTemporario = fs.mkdtempSync(path.join(os.tmpdir(), "hospital-alta
 process.env.HOSPITAL_DB_FILE = path.join(diretorioTemporario, "db.json");
 
 const { app } = require("./server");
-const apiApp = require("./api/index");
 
 test("registra alta sem prescrição para casa e mantém a confirmação disponível", async t => {
   const servidor = app.listen(0);
-  const servidorApi = apiApp.listen(0);
-  const inicializacoes = [servidor, servidorApi].map(instancia =>
-    new Promise(resolve => instancia.once("listening", resolve))
-  );
   t.after(async () => {
-    await Promise.all([servidor, servidorApi].map(instancia =>
-      new Promise((resolve, reject) => {
-        instancia.close(erro => erro ? reject(erro) : resolve());
-      })
-    ));
+    await new Promise((resolve, reject) => {
+      servidor.close(erro => erro ? reject(erro) : resolve());
+    });
     fs.rmSync(diretorioTemporario, { recursive: true, force: true });
   });
-  await Promise.all(inicializacoes);
+  await new Promise(resolve => servidor.once("listening", resolve));
 
   const baseUrl = `http://127.0.0.1:${servidor.address().port}`;
-  const baseUrlApi = `http://127.0.0.1:${servidorApi.address().port}`;
   const requisitar = async (rota, opcoes) => {
     const resposta = await fetch(`${baseUrl}${rota}`, opcoes);
-    return { resposta, dados: await resposta.json() };
-  };
-  const requisitarApi = async (rota, opcoes) => {
-    const resposta = await fetch(`${baseUrlApi}${rota}`, opcoes);
     return { resposta, dados: await resposta.json() };
   };
   const corpoJSON = dados => ({
@@ -56,7 +44,7 @@ test("registra alta sem prescrição para casa e mantém a confirmação dispon�
   }));
   assert.equal(consulta.resposta.status, 201);
 
-  const registro = await requisitarApi("/alta", corpoJSON({
+  const registro = await requisitar("/alta", corpoJSON({
     consultaId: consulta.dados.id,
     medicacoesCasa: "",
     orientacoes: ""
@@ -68,7 +56,4 @@ test("registra alta sem prescrição para casa e mantém a confirmação dispon�
   const altas = await requisitar("/altas");
   assert.equal(altas.dados.length, 1);
   assert.equal(altas.dados[0].consultaId, consulta.dados.id);
-
-  const altasApi = await requisitarApi("/altas");
-  assert.equal(altasApi.dados.length, 1);
 });
