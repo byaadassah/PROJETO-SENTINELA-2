@@ -39,8 +39,9 @@ test("consulta baixa estoque e triagem atualiza as informações da TV", async t
   assert.equal(cadastro.resposta.status, 201);
 
   const disponiveis = await requisitar("/lista-medicacoes");
-  assert.equal(disponiveis.dados[0].quantidade, 1);
-  assert.equal(disponiveis.dados[0].id, cadastro.dados.id);
+  const criado = disponiveis.dados.find(m => m.id === cadastro.dados.id);
+  assert.ok(criado);
+  assert.equal(criado.quantidade, 1);
 
   const consulta = await requisitar("/consulta", corpoJSON({
     paciente: "Paciente de teste",
@@ -50,10 +51,12 @@ test("consulta baixa estoque e triagem atualiza as informações da TV", async t
   assert.equal(consulta.dados.medicacao, "Medicamento de teste");
 
   const estoque = await requisitar("/estoque");
-  assert.equal(estoque.dados[0].quantidade, 0);
+  const restante = estoque.dados.find(m => m.id === cadastro.dados.id);
+  assert.ok(restante);
+  assert.equal(restante.quantidade, 0);
 
   const indisponiveis = await requisitar("/lista-medicacoes");
-  assert.deepEqual(indisponiveis.dados, []);
+  assert.equal(indisponiveis.dados.find(m => m.id === cadastro.dados.id), undefined);
 
   const segundaConsulta = await requisitar("/consulta", corpoJSON({
     paciente: "Outro paciente",
@@ -62,7 +65,8 @@ test("consulta baixa estoque e triagem atualiza as informações da TV", async t
   assert.equal(segundaConsulta.resposta.status, 409);
 
   const historico = await requisitar("/estoque/historico");
-  assert.equal(historico.dados[0].quantidade, -1);
+  const baixa = historico.dados.find(h => h.medicamentoId === cadastro.dados.id && h.quantidade === -1);
+  assert.ok(baixa);
 
   const triagem = await requisitar("/triagem", corpoJSON({
     nome: "Paciente da TV",

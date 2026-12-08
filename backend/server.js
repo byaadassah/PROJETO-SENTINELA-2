@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
+const demoData = require("./demo-data");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,19 +17,10 @@ app.use(express.static(FRONTEND_DIR));
 // BANCO DE DADOS
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
-    const db = {
-      usuarios: [],
-      pacientes: [],
-      triagens: [],
-      consultas: [],
-      altas: [],
-      estoque: [],
-      historico_estoque: [],
-      tv_chamada: null,
-      tv_historico: []
-    };
-
-    db.usuarios.push({ usuario: "admin", senha: "123", tipo: "admin" });
+    // Primeira inicialização: cria o banco já com os dados fictícios
+    // de demonstração, para a demo funcionar sem nenhum passo manual
+    // (no Render o arquivo do banco começa vazio a cada deploy).
+    const db = demoData();
     writeDB(db);
     return db;
   }

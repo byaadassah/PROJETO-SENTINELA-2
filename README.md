@@ -65,9 +65,13 @@ npm test
 
 ## Limitações conhecidas (honestidade da demonstração)
 
-- Os dados vivem em `backend/db.json`: se o servidor reiniciar em hospedagem
-  com disco temporário (ex.: plano gratuito do Render), os dados se perdem.
-  Para apresentar, rode localmente ou rode `npm run seed:demo` antes.
+- Os dados vivem em `backend/db.json` (no Render, no arquivo indicado por
+  `HOSPITAL_DB_FILE`): se o servidor reiniciar em hospedagem com disco
+  temporário (ex.: plano gratuito do Render), os dados se perdem — mas na
+  primeira inicialização com o banco vazio o servidor cria sozinho os dados
+  fictícios de demonstração (`backend/demo-data.js`), então cada deploy já
+  nasce com a demo pronta. Para recriar os dados localmente, rode
+  `npm run seed:demo`.
 - As senhas ficam em texto puro no arquivo e as rotas não pedem login:
   qualquer um pode chamar a API direto. É uma base de estudo, sem
   autenticação de verdade, sem controle de acesso por perfil e sem auditoria.

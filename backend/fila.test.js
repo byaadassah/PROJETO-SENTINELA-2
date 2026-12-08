@@ -30,8 +30,10 @@ test("fila lista só quem aguarda o médico", async t => {
     body: JSON.stringify(dados)
   });
 
-  const vazia = await requisitar("/fila");
-  assert.deepEqual(vazia.dados, []);
+  // O banco novo já nasce com os 3 pacientes fictícios da demonstração.
+  const inicial = await requisitar("/fila");
+  assert.equal(inicial.dados.length, 3);
+  assert.ok(inicial.dados.every(p => p.status === "aguardando_medico"));
 
   const triagem = await requisitar("/triagem", corpoJSON({
     nome: "Paciente da fila",
@@ -43,7 +45,9 @@ test("fila lista só quem aguarda o médico", async t => {
   assert.equal(triagem.resposta.status, 201);
 
   const fila = await requisitar("/fila");
-  assert.equal(fila.dados.length, 1);
-  assert.equal(fila.dados[0].nome, "Paciente da fila");
-  assert.equal(fila.dados[0].status, "aguardando_medico");
+  assert.equal(fila.dados.length, 4);
+  const novo = fila.dados.find(p => p.nome === "Paciente da fila");
+  assert.ok(novo);
+  assert.equal(novo.status, "aguardando_medico");
+  assert.ok(fila.dados.every(p => p.status === "aguardando_medico"));
 });
