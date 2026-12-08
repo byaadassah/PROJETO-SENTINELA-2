@@ -434,6 +434,16 @@ app.get("/triagens", (req, res) => {
   }
 });
 
+// FILA DE ESPERA — só quem ainda aguarda o médico
+app.get("/fila", (req, res) => {
+  try {
+    const esperando = readDB().triagens.filter(t => t.status === "aguardando_medico");
+    res.json(esperando);
+  } catch (erro) {
+    tratarErro(res, erro, "Erro ao consultar a fila.");
+  }
+});
+
 // CHAMAR PACIENTE NA TV
 app.post("/tv/chamar", (req, res) => {
   try {
@@ -692,7 +702,7 @@ function startServer(port = PORT) {
 
   return new Promise((resolve, reject) => {
     const server = app.listen(selectedPort, "0.0.0.0", () => {
-      console.log(`ArcoCriz — Hospital da Criança rodando em http://localhost:${selectedPort}`);
+      console.log(`Instituto Aurora Serena rodando em http://localhost:${selectedPort}`);
       console.log(`Frontend: ${FRONTEND_DIR}`);
       console.log(`Banco: ${DB_FILE}`);
       resolve(server);
